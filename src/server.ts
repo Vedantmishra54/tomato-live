@@ -435,7 +435,8 @@ app.get(
   },
 )
 
-const worker = new Worker(new URL('./worker.ts', import.meta.url))
+const workerFile = import.meta.url.endsWith('.ts') ? './worker.ts' : './worker.js'
+const worker = new Worker(new URL(workerFile, import.meta.url))
 let stopping = false
 worker.on('message', (message) => {
   if (message.order) publish(message.order)

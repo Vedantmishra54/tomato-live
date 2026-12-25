@@ -1,0 +1,22 @@
+# Competition sandbox. Compile once instead of loading TypeScript in both threads.
+FROM node:24-bookworm-slim AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --include=dev --ignore-scripts --no-audit --no-fund
+COPY tsconfig*.json ./
+COPY src/ src/
+RUN node_modules/.bin/tsc -p tsconfig.deploy.json && npm prune --omit=dev --ignore-scripts --no-audit --no-fund
+
+FROM node:24-bookworm-slim
+WORKDIR /app
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/dist ./dist
+COPY src/schema.sql ./dist/
+COPY public/ public/
+COPY package.json scripts/start-volume.mjs ./
+ENV NODE_ENV=production HOST=0.0.0.0 PORT=3000 PROXY_HOPS=1 \
+    EVAL_ENABLED=true WEBHOOK_SECRET=whsec_aiopen_r2_test \
+    DB_PATH=/data/tomato.sqlite REQUIRE_DB_MOUNT=true MALLOC_ARENA_MAX=2
+USER 1000:1000
+EXPOSE 3000
+CMD ["node","--max-old-space-size=48","--max-semi-space-size=1","--optimize-for-size","start-volume.mjs"]

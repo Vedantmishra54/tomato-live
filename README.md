@@ -119,3 +119,11 @@ Attach a dedicated single read/write (ReadWriteOnce) NVMe volume at `/app/data`.
 Before relying on the service, place an order, settle it, wait for an offer and restart the container. Verify the same customer token still retrieves the paid order and a duplicate webhook returns 409. Repeating a previously used idempotency key must return the same order ID. [The restart test](test/restart.test.ts) covers local process recovery. Run the equivalent live check separately to verify the actual mount.
 
 A volume does not replace a backup. Use the provider's scheduled snapshots when included in the account quota. For an application-consistent copy use SQLite's online backup API. Never copy just a busy database file while writes may still be in its WAL. A single attached writer can briefly interrupt requests during a restart.
+
+### Deplexo free deployment
+
+The included `deplexo.yaml` selects `Dockerfile.deplexo`. This contest-only image compiles TypeScript during the build and runs Node with a smaller heap. It serves the API and demo through HTTP port 3000. Evaluation mode and the public mock provider are enabled. Do not use this image for real customer information.
+
+The image expects a private volume mounted at `/data`. It creates a random signing key on first boot if one was not supplied. The key is never included in the repository or served by the API. Keep the signing key and a consistent SQLite backup together, in secure storage. If the volume is missing or the existing database has lost its signing key, startup fails instead of silently resetting identities.
+
+The [provider's volume](https://docs.deplexo.com/operations/storage/) persists across restarts and replacements on the same worker. Deleting the application deletes the volume. The free plan has finite memory, storage and transfer limits. Always check current quotas before running repeated simulations.

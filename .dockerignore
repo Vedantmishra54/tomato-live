@@ -1,4 +1,6 @@
 node_modules
+dist
+.signing-key
 .git
 .env*
 data
