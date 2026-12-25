@@ -1,8 +1,8 @@
 # Tomato Live
 
-[Live demo](https://tomato-live-vedant.onrender.com/) · [API docs](https://tomato-live-vedant.onrender.com/docs) · [OpenAPI JSON](https://tomato-live-vedant.onrender.com/docs/json) · [Health check](https://tomato-live-vedant.onrender.com/health)
+[Live demo](https://tomato-live-vedant.de.deplexo.com/) · [API docs](https://tomato-live-vedant.de.deplexo.com/docs) · [OpenAPI JSON](https://tomato-live-vedant.de.deplexo.com/docs/json) · [Health check](https://tomato-live-vedant.de.deplexo.com/health)
 
-The free demo host may take about a minute to start after an idle period. All data is synthetic.
+The primary demo runs on Deplexo with a private SQLite volume. Use synthetic test data only.
 
 A paid food order moves from a restaurant to one rider and one customer. The HTTP server records **READY** and commits a durable dispatch job. A separate worker offers the order to the closest available rider. The customer follows the trip over SSE.
 
@@ -63,7 +63,7 @@ With the same private `JWT_SECRET` as the server, `npm run --silent admin` local
 
 ## Verify
 
-### Public benchmark · 25 December 2026
+### Original Render benchmark · 25 December 2026
 
 The included simulator ran against the public Render service in Singapore using the default 30-second offer and 60-second rider timeouts. This is a project-run measurement, independent of any official judging. Each rider polled once per second and pinged about every five seconds. The script spread orders over 100 seconds and simulated eight-second trips. Timing includes the client network and polling interval.
 
