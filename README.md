@@ -101,6 +101,7 @@ Run a **single instance** using `npm ci --omit=dev --ignore-scripts` and `node s
 | `EVAL_ENABLED` | Set to `true` for competition hooks and the isolated demo. Off by default. |
 | `WEBHOOK_SECRET` | Use `whsec_aiopen_r2_test` for the contest mock provider only. |
 | `DB_PATH` | Defaults to `data/tomato.sqlite`. Use a persistent disk for restart durability. |
+| `REQUIRE_DB_MOUNT` | Set to `true` for a Linux container with a dedicated mount at the parent directory of `DB_PATH`. Startup fails if the mount is missing. |
 | `PORT` / `HOST` | Default 3000, loopback locally and all interfaces in production. |
 | `PROXY_HOPS` | Number of trusted upstream proxies. Defaults to zero. |
 | `ACCOUNT_RPM` | 1,800 requests per minute per authenticated actor. |
@@ -108,3 +109,13 @@ Run a **single instance** using `npm ci --omit=dev --ignore-scripts` and `node s
 | `RADIUS_METERS` | 5000. High demand can expand the search to 7500. |
 
 Evaluation mode is a synthetic sandbox. Its public signing key and test identity factory make it unsuitable for real orders or payments. The Render free configuration can cold-start and **loses its database on sleep, restart or redeploy**. Seed fresh actors after a reset. A persistent volume and an always-on instance are required for durable hosting.
+
+### Northflank deployment
+
+Select Developer Sandbox and verify storage and compute fit the free quota before creating resources. Use one combined service with the repository Dockerfile, one replica and a public HTTP port on 3000. Configure an HTTP readiness probe at `/health`. Keep horizontal autoscaling and expiry disabled.
+
+Attach a dedicated single read/write (ReadWriteOnce) NVMe volume at `/app/data`. Use `DB_PATH=/app/data/tomato.sqlite` and `REQUIRE_DB_MOUNT=true`. Inject a stable private `JWT_SECRET` via runtime environment variables, plus the evaluation settings above. All three SQLite files (database, WAL and shared memory) must stay on the same mount. The process uses UID and GID 1000.
+
+Before relying on the service, place an order, settle it, wait for an offer and restart the container. Verify the same customer token still retrieves the paid order and a duplicate webhook returns 409. Repeating a previously used idempotency key must return the same order ID. [The restart test](test/restart.test.ts) covers local process recovery. Run the equivalent live check separately to verify the actual mount.
+
+A volume does not replace a backup. Use the provider's scheduled snapshots when included in the account quota. For an application-consistent copy use SQLite's online backup API. Never copy just a busy database file while writes may still be in its WAL. A single attached writer can briefly interrupt requests during a restart.

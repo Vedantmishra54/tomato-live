@@ -3,6 +3,18 @@ import { mkdirSync, readFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { config } from './config.ts'
 
+// On a volume-backed Linux deployment, never silently create an empty database
+// on the container filesystem if the volume is accidentally detached.
+if (process.env.REQUIRE_DB_MOUNT === 'true') {
+  const dir = dirname(config.path)
+  const mounted =
+    process.platform === 'linux' &&
+    readFileSync('/proc/self/mountinfo', 'utf8')
+      .split('\n')
+      .some((line) => line.split(' ')[4] === dir)
+  if (!mounted) throw Error('Refusing to start without a separate mount at ' + dir)
+}
+
 mkdirSync(dirname(config.path), { recursive: true })
 const db = new DatabaseSync(config.path)
 db.exec(
