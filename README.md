@@ -1,5 +1,9 @@
 # Tomato Live
 
+[Live demo](https://tomato-live-vedant.onrender.com/) · [API docs](https://tomato-live-vedant.onrender.com/docs) · [OpenAPI JSON](https://tomato-live-vedant.onrender.com/docs/json) · [Health check](https://tomato-live-vedant.onrender.com/health)
+
+The free demo host may take about a minute to start after an idle period. All data is synthetic.
+
 A paid food order moves from a restaurant to one rider and one customer. The HTTP server records **READY** and commits a durable dispatch job. A separate worker offers the order to the closest available rider. The customer follows the trip over SSE.
 
 **Try it** · Open `/` and press **Run demo**. The illustrated Bengaluru route sends real HTTP requests and location updates to an isolated fleet. Pause and use **Next step** to examine a transition, then use **Ask AI support** to inspect the evidence behind an answer. The API activity panel shows responses and stream updates.
@@ -58,6 +62,23 @@ Ask `POST /api/support/ask` with `{"order_id":"<id>","question":"Why is it late?
 With the same private `JWT_SECRET` as the server, `npm run --silent admin` locally issues a 30-minute admin JWT. Never expose it in browser code. Admins can inspect `GET /api/admin/delays` and `GET /api/admin/orders/:id/events`.
 
 ## Verify
+
+### Public benchmark · 25 December 2026
+
+The included simulator ran against the public Render service in Singapore using the default 30-second offer and 60-second rider timeouts. This is a project-run measurement, independent of any official judging. Each rider polled once per second and pinged about every five seconds. The script spread orders over 100 seconds and simulated eight-second trips. Timing includes the client network and polling interval.
+
+| Metric | Observed |
+| --- | ---: |
+| Delivered | 300 / 300 in 110.765 s |
+| Moving riders | 100 |
+| HTTP requests / location pings | 15,612 / 2,275 |
+| Double assignments / capacity breaches | 0 / 0 |
+| Peak load / configured capacity | 2 / 2 |
+| READY request to acceptance response, p50 / p95 / max | 741 / 1,247 / 1,691 ms |
+
+The client checks for duplicate winners, keeps each rider's outstanding orders in a map and re-reads every delivered order as its customer. A separate race test sends 20 concurrent claims against one offer.
+
+### Reproduce
 
 ```sh
 npm run check
