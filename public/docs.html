@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Tomato Live · API reference</title>
+  <link rel="stylesheet" href="/docs/ui.css">
+  <style>
+    body{margin:0;background:#faf9f6}
+    nav{padding:18px 5%;background:white;border-bottom:1px solid #ddd;font:600 16px system-ui}
+    a{color:#be2a15;text-decoration:none}
+  </style>
+</head>
+<body>
+  <nav><a href="/">← Dispatch simulator</a></nav>
+  <main id="api"></main>
+  <script src="/docs/ui.js"></script>
+  <script>
+    SwaggerUIBundle({url:'/docs/json',dom_id:'#api',validatorUrl:null,deepLinking:true,docExpansion:'list',defaultModelsExpandDepth:-1})
+  </script>
+</body>
+</html>

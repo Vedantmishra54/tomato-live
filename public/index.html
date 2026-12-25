@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9f6">
+  <title>Tomato Live · Dispatch simulator</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='22' r='17' fill='%23ef3824'/%3E%3Cpath fill='%23193127' d='M20 9 24 0 25 9 35 8 26 13 28 20 20 14 13 18 16 12 6 8Z'/%3E%3C/svg%3E">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 5Q6 2 9 4L21 11Q23 12 21 13L9 20Q6 22 6 19Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5V19M16 5V19" stroke-width="5" stroke-linecap="round"/></symbol>
+    <symbol id="step" viewBox="0 0 24 24"><path d="M4.5 5.5 15 12 4.5 18.5ZM19 5.5V18.5"/></symbol>
+    <symbol id="reset" viewBox="0 0 24 24"><path d="M3.5 10A8.6 8.6 0 1 1 4 16M3.5 4V10H9.5"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12H20M14 6L20 12 14 18"/></symbol>
+    <symbol id="spark" viewBox="0 0 24 24"><path d="M10 3C11.5 10 12 10.5 19 12 12 13.5 11.5 14 10 21 8.5 14 8 13.5 1 12 8 10.5 8.5 10 10 3ZM19 1V7M16 4H22"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M6 6 18 18M6 18 18 6"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10" stroke-width="3"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <div class="brand">
+        <svg viewBox="0 0 52 48" width="43" height="42" aria-hidden="true">
+          <path d="M26 10C37 5 49 13 49 25C49 38 38 46 25 46C10 46 2 36 3 24C4 12 13 7 26 10Z" fill="#ed3825"/>
+          <path d="M18 17C14 17 10 21 10 26" stroke="#fff9ee" fill="none" stroke-width="4" stroke-linecap="round"/>
+          <path d="M25 8Q23 2 20 0 29 0 29 8 38 3 43 7L32 11Q39 13 39 18L28 13Q26 19 19 20L23 12 10 9Q17 4 25 8" fill="#183e2f"/>
+        </svg>
+        Tomato<span>Live</span>
+      </div>
+      <nav>
+        <span id="health" class="signal">Connecting</span>
+        <a href="/docs" target="_blank" rel="noopener">
+          <svg class="icon book" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5V19Q7 17 12 20 17 17 22 19V5Q17 3 12 6ZM12 6V20"/></svg>
+          API docs
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6H18V18"/></svg>
+        </a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1>Dispatch simulator</h1>
+        <p>Follow one order through the live API, from checkout to delivery.</p>
+      </div>
+      <div class="controls">
+        <button class="primary" id="run" disabled><svg class="icon"><use href="#play"/></svg><span>Run demo</span></button>
+        <button id="next" disabled><svg class="icon"><use href="#step"/></svg>Next step</button>
+        <button class="square" id="resetButton" title="Reset demo" aria-label="Reset demo" disabled><svg class="icon"><use href="#reset"/></svg></button>
+      </div>
+    </div>
+    <div class="alert" id="issue" role="alert" hidden></div>
+    <noscript>Enable JavaScript to run the dispatch simulator. API documentation is available at /docs.</noscript>
+    <div class="board">
+      <section class="card map" aria-label="Illustrated delivery route">
+        <svg id="map" viewBox="0 0 900 560" preserveAspectRatio="xMidYMid slice" aria-label="Schematic map with a rider, restaurant and delivery address" role="img"></svg>
+        <div class="map-city">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10C20 16 12 22 12 22S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+          Bengaluru
+        </div>
+        <div class="map-tools">
+          <button id="zoomIn" aria-label="Zoom in"><svg class="icon" viewBox="0 0 24 24"><path d="M4 12H20M12 4V20"/></svg></button>
+          <button id="zoomOut" aria-label="Zoom out"><svg class="icon" viewBox="0 0 24 24"><path d="M4 12H20"/></svg></button>
+        </div>
+        <small class="map-note">Illustrative map</small>
+      </section>
+      <section class="card tracker">
+        <div class="card-head"><h2>Order tracker</h2><span id="state" class="badge">Preview</span></div>
+        <div class="item">
+          <svg class="pizza" aria-hidden="true" viewBox="0 0 64 64">
+            <circle cx="32" cy="33" r="29" fill="#f6e5cc"/>
+            <circle cx="32" cy="31" r="26" fill="#ce7229"/>
+            <circle cx="32" cy="30" r="25" fill="#f5b05c"/>
+            <circle cx="32" cy="30" r="21.5" fill="#ef6f37"/>
+            <path fill="#ffdd86" d="M28 11Q38 9 41 15T49 23Q54 26 50 34T43 45Q39 51 32 48Q21 50 17 41Q10 37 14 27T20 17Q21 13 28 11Z"/>
+            <g fill="#df4026"><circle cx="31" cy="19" r="4.5"/><circle cx="42" cy="30" r="5"/><circle cx="20" cy="32" r="4.3"/><circle cx="31" cy="41" r="4.6"/></g>
+            <path fill="#428059" d="M30 33Q28 26 35 26 36 32 30 33M17 24Q18 17 23 21 23 25 17 24M40 42Q39 36 46 37 46 42 40 42M44 22Q38 24 38 18 44 17 44 22M23 44Q17 44 18 38 24 38 23 44"/>
+          </svg>
+          <div><strong>Margherita pizza</strong><p>1 item <span>·</span> ₹349</p></div>
+          <div class="eta"><small>ETA</small><strong id="eta">—</strong></div>
+        </div>
+        <ol id="timeline" aria-live="polite">
+          <li>Order placed</li>
+          <li>Restaurant accepted</li>
+          <li>Ready for pickup</li>
+          <li>Out for delivery</li>
+          <li>Delivered</li>
+        </ol>
+        <button id="ask" disabled><svg class="icon"><use href="#spark"/></svg>Ask AI support<svg class="icon"><use href="#arrow"/></svg></button>
+      </section>
+    </div>
+    <section class="card activity">
+      <div class="card-head">
+        <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12H6L10 3 15 21 18 12H23"/></svg>API activity</h2>
+        <span id="stream" class="signal">Stream idle</span>
+      </div>
+      <div id="entries" tabindex="0" role="region" aria-label="Recent API calls and events"></div>
+    </section>
+  </main>
+  <dialog id="support" aria-labelledby="support-title">
+    <div class="card-head">
+      <h2 id="support-title"><svg class="icon"><use href="#spark"/></svg>AI support</h2>
+      <button class="square" id="closeSupport" aria-label="Close"><svg class="icon"><use href="#close"/></svg></button>
+    </div>
+    <p>Ask about your current demo order.</p>
+    <div id="suggestions"><button>Where is my order?</button><button>Why is it late?</button></div>
+    <form id="questionForm">
+      <input id="question" aria-label="Ask a question" placeholder="Ask a question…" maxlength="250" required>
+      <button class="primary square" aria-label="Send"><svg class="icon"><use href="#arrow"/></svg></button>
+    </form>
+    <div id="answer" aria-live="polite" hidden></div>
+  </dialog>
+</body>
+</html>
